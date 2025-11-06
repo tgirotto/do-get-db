@@ -1,0 +1,82 @@
+{
+  "name": "do-get-db",
+  "description": "Get an existing database from Digital Ocean",
+  "version": "0.0.1",
+  "kind": "composition",
+  "manifest_version": 1,
+  "repository": "github.com/tgirotto/do-get-db",
+  "license": "MIT",
+  "inputs": [
+    {
+      "name": "database_config",
+      "type": "DigitalOceanDatabaseGetConfig",
+      "required": true
+    }
+  ],
+  "steps": {
+    "get_database": {
+      "uses": "tgirotto/http-get-wasm:0.0.17",
+      "inputs": [
+        "https://api.digitalocean.com/v2/databases/{{inputs[0].database_id}}",
+        {
+          "Authorization": "Bearer {{inputs[0].api_token}}"
+        }
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "name": "database",
+      "type": "DigitalOceanDatabase",
+      "value": {
+        "id": "{{steps.get_database.outputs[0].body.database.id}}",
+        "name": "{{steps.get_database.outputs[0].body.database.name}}",
+        "engine": "{{steps.get_database.outputs[0].body.database.engine}}",
+        "version": "{{steps.get_database.outputs[0].body.database.version}}",
+        "region": "{{steps.get_database.outputs[0].body.database.region}}",
+        "size": "{{steps.get_database.outputs[0].body.database.size}}",
+        "status": "{{steps.get_database.outputs[0].body.database.status}}",
+        "created_at": "{{steps.get_database.outputs[0].body.database.created_at}}",
+        "connection": "{{steps.get_database.outputs[0].body.database.connection}}",
+        "private_connection": "{{steps.get_database.outputs[0].body.database.private_connection}}",
+        "users": "{{steps.get_database.outputs[0].body.database.users}}",
+        "db_names": "{{steps.get_database.outputs[0].body.database.db_names}}",
+        "autoscale": "{{steps.get_database.outputs[0].body.database.autoscale}}",
+        "maintenance_window": "{{steps.get_database.outputs[0].body.database.maintenance_window}}",
+        "private_network_uuid": "{{steps.get_database.outputs[0].body.database.private_network_uuid}}",
+        "project_id": "{{steps.get_database.outputs[0].body.database.project_id}}",
+        "semantic_version": "{{steps.get_database.outputs[0].body.database.semantic_version}}",
+        "tags": "{{steps.get_database.outputs[0].body.database.tags}}"
+      }
+    }
+  ],
+  "types": {
+    "DigitalOceanDatabaseGetConfig": {
+      "api_token": "string",
+      "database_id": "string"
+    },
+    "DigitalOceanDatabase": {
+      "id": "string",
+      "name": "string",
+      "engine": "string",
+      "version": "string",
+      "region": "string",
+      "size": "string",
+      "status": "string",
+      "created_at": "string",
+      "connection": "object",
+      "private_connection": "object",
+      "users": "object",
+      "db_names": "object",
+      "autoscale": "object",
+      "maintenance_window": "object",
+      "private_network_uuid": "string",
+      "project_id": "string",
+      "semantic_version": "string",
+      "tags": "object"
+    }
+  },
+  "permissions": {
+    "net": ["http", "https"]
+  }
+}
